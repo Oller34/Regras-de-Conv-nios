@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Ortopen - Atualização Automática</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { background-color: #053286; font-family: 'Segoe UI', sans-serif; color: #fff; padding: 15px; min-height: 100vh; }
+        header { text-align: center; margin: 30px 0; }
+        .search-container { margin-bottom: 25px; text-align: center; }
+        .search-bar { width: 95%; max-width: 600px; padding: 12px 20px; border-radius: 30px; border: 2px solid #545557; background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 1rem; outline: none; }
+        .container-cards { display: flex; flex-direction: column; gap: 10px; max-width: 1400px; margin: 0 auto; }
+        .card-row { background-color: #04296e; border: 1px solid #545557; border-radius: 8px; display: flex; overflow: hidden; }
+        .col { padding: 10px 12px; border-right: 1px solid rgba(255, 255, 255, 0.1); flex: 1; font-size: 0.8rem; min-width: 120px; display: flex; flex-direction: column; justify-content: center; }
+        .col:last-child { border-right: none; }
+        .col-title { display: block; color: #adacac; font-size: 0.6rem; text-transform: uppercase; font-weight: bold; margin-bottom: 3px; }
+        .col-convenio { flex: 0 0 160px; background-color: rgba(0,0,0,0.3); font-weight: bold; text-align: center; font-size: 0.9rem; }
+        #loading { text-align: center; font-size: 1rem; color: #adacac; margin-top: 50px; }
+        @media (max-width: 900px) { .card-row { flex-wrap: wrap; } .col { flex: 1 0 50%; border-bottom: 1px solid rgba(255,255,255,0.1); } .col-convenio { flex: 1 0 100%; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Procedimentos de Convênios</h1>
+        <div class="search-container">
+            <input type="text" class="search-bar" id="searchInput" placeholder="🔍 Buscar convênio...">
+        </div>
+    </header>
+
+    <div id="loading">Sincronizando com Google Sheets...</div>
+    <section class="container-cards" id="cardContainer"></section>
+
+    <script>
+        const sheetID = '15T-SuUW0p1l57r_dnOp73iKePLIIkSeIC62-wXPv340';
+        // Usando o endpoint de visualização de dados que costuma burlar o CORB melhor
+        const url = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&gid=458736018&t=${new Date().getTime()}`;
+
+        async function carregarDados() {
+            try {
+                // AllOrigins ajuda a "esconder" que o pedido vem de um arquivo local
+                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+                
+                const response = await fetch(proxyUrl);
+                const data = await response.text();
+                
+                // O Google no modo CSV usa vírgula e aspas
+                const lines = data.split(/\r?\n/);
+                const container = document.getElementById('cardContainer');
+                
+                container.innerHTML = '';
+                document.getElementById('loading').style.display = 'none';
+
+                lines.forEach((line, index) => {
+                    if (index === 0 || !line.trim()) return;
+
+                    // Regex para lidar com aspas e vírgulas do Google
+                    const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                    
+                    if (cols.length >= 6) {
+                        const clean = (t) => t ? t.replace(/^"|"$/g, '').trim() : '-';
+                        const div = document.createElement('div');
+                        div.className = 'card-row';
+                        div.innerHTML = `
+                            <div class="col col-convenio">${clean(cols[0])}</div>
+                            <div class="col"><span class="col-title">Consulta</span>${clean(cols[1])}</div>
+                            <div class="col"><span class="col-title">Retorno</span>${clean(cols[2])}</div>
+                            <div class="col"><span class="col-title">Raio X</span>${clean(cols[3])}</div>
+                            <div class="col"><span class="col-title">Medicação</span>${clean(cols[4])}</div>
+                            <div class="col"><span class="col-title">Infiltração</span>${clean(cols[5])}</div>
+                            <div class="col"><span class="col-title">Obs</span>${clean(cols[6])}</div>
+                        `;
+                        container.appendChild(div);
+                    }
+                });
+            } catch (error) {
+                document.getElementById('loading').innerHTML = "Erro de conexão. Tente atualizar a página (F5).";
+                console.error(error);
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase().trim();
+            document.querySelectorAll('.card-row').forEach(card => {
+                const nome = card.querySelector('.col-convenio').innerText.toLowerCase();
+                card.style.display = nome.includes(val) ? 'flex' : 'none';
+            });
+        });
+
+        window.onload = carregarDados;
+    </script>
+</body>
+</html>
