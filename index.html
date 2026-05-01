@@ -3,49 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Ortopen - Atualização Automática</title>
+    <title>Painel Ortopen - Consulta de Convênios</title>
     <style>
+        /* Estilo Geral */
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body, html { background-color: #053286; font-family: 'Segoe UI', sans-serif; color: #fff; padding: 15px; min-height: 100vh; }
+        
+        /* AJUSTE AQUI: Faz o body ser um flexbox vertical */
+        body, html { 
+            background-color: #053286; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            color: #fff; 
+            min-height: 100vh; /* Ocupa no mínimo a altura toda da tela */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* AJUSTE AQUI: O conteúdo principal cresce para empurrar o footer */
+        .main-content {
+            flex: 1;
+            padding: 15px;
+        }
+
         header { text-align: center; margin: 30px 0; }
+        h1 { margin-bottom: 20px; font-weight: 600; }
+        
         .search-container { margin-bottom: 25px; text-align: center; }
-        .search-bar { width: 95%; max-width: 600px; padding: 12px 20px; border-radius: 30px; border: 2px solid #545557; background: rgba(255, 255, 255, 0.05); color: #fff; font-size: 1rem; outline: none; }
-        .container-cards { display: flex; flex-direction: column; gap: 10px; max-width: 1400px; margin: 0 auto; }
-        .card-row { background-color: #04296e; border: 1px solid #545557; border-radius: 8px; display: flex; overflow: hidden; }
-        .col { padding: 10px 12px; border-right: 1px solid rgba(255, 255, 255, 0.1); flex: 1; font-size: 0.8rem; min-width: 120px; display: flex; flex-direction: column; justify-content: center; }
+        .search-bar { 
+            width: 95%; 
+            max-width: 600px; 
+            padding: 12px 25px; 
+            border-radius: 30px; 
+            border: 2px solid #545557; 
+            background: rgba(255, 255, 255, 0.05); 
+            color: #fff; 
+            font-size: 1rem; 
+            outline: none;
+            transition: 0.3s;
+        }
+        .search-bar:focus { border-color: #007bff; background: rgba(255, 255, 255, 0.1); }
+
+        .container-cards { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            max-width: 1400px; 
+            margin: 0 auto; 
+        }
+
+        .card-row { 
+            background-color: #04296e; 
+            border: 1px solid #545557; 
+            border-radius: 10px; 
+            display: flex; 
+            overflow: hidden; 
+            transition: transform 0.2s;
+        }
+        .card-row:hover { transform: scale(1.01); background-color: #063996; }
+
+        .col { 
+            padding: 12px 15px; 
+            border-right: 1px solid rgba(255, 255, 255, 0.1); 
+            flex: 1; 
+            font-size: 0.85rem; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+        }
         .col:last-child { border-right: none; }
-        .col-title { display: block; color: #adacac; font-size: 0.6rem; text-transform: uppercase; font-weight: bold; margin-bottom: 3px; }
-        .col-convenio { flex: 0 0 160px; background-color: rgba(0,0,0,0.3); font-weight: bold; text-align: center; font-size: 0.9rem; }
-        #loading { text-align: center; font-size: 1rem; color: #adacac; margin-top: 50px; }
-        @media (max-width: 900px) { .card-row { flex-wrap: wrap; } .col { flex: 1 0 50%; border-bottom: 1px solid rgba(255,255,255,0.1); } .col-convenio { flex: 1 0 100%; } }
+
+        .col-title { 
+            display: block; 
+            color: #adacac; 
+            font-size: 0.65rem; 
+            text-transform: uppercase; 
+            font-weight: bold; 
+            margin-bottom: 4px; 
+        }
+
+        .col-convenio { 
+            flex: 0 0 180px; 
+            background-color: rgba(0,0,0,0.2); 
+            font-weight: bold; 
+            text-align: center; 
+            font-size: 1rem; 
+            color: #ffca28;
+        }
+
+        /* AJUSTE NO FOOTER */
+        footer { 
+            width: 100%; 
+            background-color: #031d4d; /* Cor um pouco mais escura que o fundo */
+            color: white; 
+            padding: 30px 0; 
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        footer p { margin: 5px 0; }
+        #loading { text-align: center; font-size: 1.1rem; color: #adacac; margin-top: 50px; }
+
+        @media (max-width: 900px) {
+            .card-row { flex-direction: column; }
+            .col { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 10px; }
+            .col-convenio { flex: 0 0 auto; width: 100%; font-size: 1.2rem; padding: 15px; }
+        }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>Procedimentos de Convênios</h1>
-        <div class="search-container">
-            <input type="text" class="search-bar" id="searchInput" placeholder="🔍 Buscar convênio...">
-        </div>
-    </header>
+    <!-- Colocamos o conteúdo em uma div principal -->
+    <div class="main-content">
+        <header>
+            <h1>Procedimentos de Convênios</h1>
+            <div class="search-container">
+                <input type="text" class="search-bar" id="searchInput" placeholder="🔍 Buscar convênio...">
+            </div>
+        </header>
 
-    <div id="loading">Sincronizando com Google Sheets...</div>
-    <section class="container-cards" id="cardContainer"></section>
+        <div id="loading">Sincronizando dados com Google Sheets...</div>
+        <section class="container-cards" id="cardContainer"></section>
+    </div>
 
     <script>
         const sheetID = '15T-SuUW0p1l57r_dnOp73iKePLIIkSeIC62-wXPv340';
-        // Usando o endpoint de visualização de dados que costuma burlar o CORB melhor
-        const url = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&gid=458736018&t=${new Date().getTime()}`;
+        const gid = '458736018';
+        const url = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&gid=${gid}&t=${new Date().getTime()}`;
 
         async function carregarDados() {
             try {
-                // AllOrigins ajuda a "esconder" que o pedido vem de um arquivo local
-                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-                
-                const response = await fetch(proxyUrl);
+                const response = await fetch(url);
+                if (!response.ok) throw new Error("Erro ao buscar dados");
+
                 const data = await response.text();
-                
-                // O Google no modo CSV usa vírgula e aspas
                 const lines = data.split(/\r?\n/);
                 const container = document.getElementById('cardContainer');
                 
@@ -54,8 +142,6 @@
 
                 lines.forEach((line, index) => {
                     if (index === 0 || !line.trim()) return;
-
-                    // Regex para lidar com aspas e vírgulas do Google
                     const cols = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
                     
                     if (cols.length >= 6) {
@@ -69,26 +155,36 @@
                             <div class="col"><span class="col-title">Raio X</span>${clean(cols[3])}</div>
                             <div class="col"><span class="col-title">Medicação</span>${clean(cols[4])}</div>
                             <div class="col"><span class="col-title">Infiltração</span>${clean(cols[5])}</div>
-                            <div class="col"><span class="col-title">Obs</span>${clean(cols[6])}</div>
+                            <div class="col"><span class="col-title">Observações</span>${clean(cols[6])}</div>
                         `;
                         container.appendChild(div);
                     }
                 });
             } catch (error) {
-                document.getElementById('loading').innerHTML = "Erro de conexão. Tente atualizar a página (F5).";
+                document.getElementById('loading').innerHTML = "⚠️ Erro de conexão. Tente atualizar a página.";
                 console.error(error);
             }
         }
 
         document.getElementById('searchInput').addEventListener('input', (e) => {
             const val = e.target.value.toLowerCase().trim();
-            document.querySelectorAll('.card-row').forEach(card => {
-                const nome = card.querySelector('.col-convenio').innerText.toLowerCase();
-                card.style.display = nome.includes(val) ? 'flex' : 'none';
+            const cards = document.querySelectorAll('.card-row');
+            cards.forEach(card => {
+                const textoCard = card.innerText.toLowerCase();
+                card.style.display = textoCard.includes(val) ? 'flex' : 'none';
             });
         });
 
         window.onload = carregarDados;
     </script>
+
+    <footer>
+        <hr style="width: 50%; opacity: 0.1; margin: 10px auto;">
+        <p>&copy; Procedimentos de Convênios</p>
+        <p style="font-size: 0.8em; opacity: 0.7;">
+            Desenvolvido por 
+            <a href="https://www.linkedin.com/in/danilooller/" style="color: #ffca28; text-decoration: none;" target="_blank">Danilo Oller</a>
+        </p>
+    </footer>    
 </body>
 </html>
