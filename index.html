@@ -8,17 +8,15 @@
         /* Estilo Geral */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
-        /* AJUSTE AQUI: Faz o body ser um flexbox vertical */
         body, html { 
             background-color: #053286; 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
             color: #fff; 
-            min-height: 100vh; /* Ocupa no mínimo a altura toda da tela */
+            min-height: 100vh; 
             display: flex;
             flex-direction: column;
         }
 
-        /* AJUSTE AQUI: O conteúdo principal cresce para empurrar o footer */
         .main-content {
             flex: 1;
             padding: 15px;
@@ -71,13 +69,15 @@
         }
         .col:last-child { border-right: none; }
 
+        /* AJUSTE AQUI: Títulos das colunas maiores e com mais contraste */
         .col-title { 
             display: block; 
-            color: #adacac; 
-            font-size: 0.65rem; 
+            color: rgba(255, 255, 255, 0.7); /* Branco com transparência para melhor leitura */
+            font-size: 0.8rem; /* Aumentado de 0.65rem para 0.8rem */
             text-transform: uppercase; 
             font-weight: bold; 
-            margin-bottom: 4px; 
+            margin-bottom: 6px; 
+            letter-spacing: 0.5px;
         }
 
         .col-convenio { 
@@ -85,14 +85,13 @@
             background-color: rgba(0,0,0,0.2); 
             font-weight: bold; 
             text-align: center; 
-            font-size: 1rem; 
+            font-size: 1.1rem; 
             color: #ffca28;
         }
 
-        /* AJUSTE NO FOOTER */
         footer { 
             width: 100%; 
-            background-color: #031d4d; /* Cor um pouco mais escura que o fundo */
+            background-color: #031d4d; 
             color: white; 
             padding: 30px 0; 
             text-align: center;
@@ -110,7 +109,6 @@
 </head>
 <body>
 
-    <!-- Colocamos o conteúdo em uma div principal -->
     <div class="main-content">
         <header>
             <h1>Procedimentos de Convênios</h1>
